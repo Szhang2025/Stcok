@@ -1,0 +1,545 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>StockPulse Live | Meta, Google, Amazon, Microsoft Tracker</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', sans-serif;
+        }
+
+        body {
+            background: linear-gradient(145deg, #eef2f7 0%, #d9e0e8 100%);
+            min-height: 100vh;
+            padding: 2rem 1.5rem;
+        }
+
+        /* main container */
+        .app-container {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        /* header area */
+        .header {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            align-items: baseline;
+            margin-bottom: 2.5rem;
+            gap: 1rem;
+        }
+
+        .title-section h1 {
+            font-size: 2.2rem;
+            font-weight: 700;
+            background: linear-gradient(135deg, #182848, #2b4b7c);
+            background-clip: text;
+            -webkit-background-clip: text;
+            color: transparent;
+            letter-spacing: -0.5px;
+        }
+
+        .title-section p {
+            color: #2c3e4e;
+            font-weight: 500;
+            font-size: 0.9rem;
+            margin-top: 0.35rem;
+        }
+
+        .controls {
+            display: flex;
+            gap: 1rem;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+
+        .refresh-btn {
+            background: #1f3a4b;
+            border: none;
+            padding: 0.65rem 1.5rem;
+            border-radius: 60px;
+            font-weight: 600;
+            font-size: 0.9rem;
+            color: white;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            transition: all 0.2s ease;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.05);
+        }
+
+        .refresh-btn:hover {
+            background: #0e2a38;
+            transform: scale(0.97);
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+        }
+
+        .timestamp {
+            background: rgba(255, 255, 255, 0.7);
+            backdrop-filter: blur(4px);
+            padding: 0.5rem 1rem;
+            border-radius: 40px;
+            font-size: 0.8rem;
+            font-weight: 500;
+            color: #1e3c4c;
+            font-family: monospace;
+            letter-spacing: 0.3px;
+        }
+
+        /* stats cards grid */
+        .stocks-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+            gap: 1.8rem;
+            margin-bottom: 2rem;
+        }
+
+        /* individual stock card */
+        .stock-card {
+            background: rgba(255, 255, 255, 0.94);
+            backdrop-filter: blur(2px);
+            border-radius: 2rem;
+            padding: 1.5rem 1.2rem 1.8rem;
+            box-shadow: 0 20px 35px -12px rgba(0, 0, 0, 0.2), 0 1px 2px rgba(0, 0, 0, 0.05);
+            transition: transform 0.2s ease, box-shadow 0.2s;
+            border: 1px solid rgba(255, 255, 255, 0.6);
+        }
+
+        .stock-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 28px 40px -14px rgba(0, 0, 0, 0.25);
+            background: #ffffff;
+        }
+
+        .card-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 1.2rem;
+            flex-wrap: wrap;
+        }
+
+        .company {
+            display: flex;
+            align-items: center;
+            gap: 0.8rem;
+        }
+
+        .logo-icon {
+            width: 44px;
+            height: 44px;
+            background: #f0f4f9;
+            border-radius: 28px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            font-size: 1.3rem;
+            box-shadow: inset 0 0 0 1px rgba(0,0,0,0.05), 0 2px 5px rgba(0,0,0,0.05);
+        }
+
+        .company h2 {
+            font-size: 1.4rem;
+            font-weight: 700;
+            color: #0a1c2a;
+        }
+
+        .ticker {
+            font-size: 0.7rem;
+            font-weight: 600;
+            background: #e5eef5;
+            padding: 0.2rem 0.6rem;
+            border-radius: 40px;
+            color: #2c5a74;
+        }
+
+        .price-section {
+            margin: 1rem 0 0.8rem 0;
+        }
+
+        .current-price {
+            font-size: 2.5rem;
+            font-weight: 800;
+            letter-spacing: -1px;
+            color: #0b2b3b;
+            display: flex;
+            align-items: baseline;
+            gap: 6px;
+            flex-wrap: wrap;
+        }
+
+        .currency {
+            font-size: 1rem;
+            font-weight: 500;
+            color: #5b7f95;
+        }
+
+        .change-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.3rem;
+            font-weight: 600;
+            font-size: 1rem;
+            padding: 0.2rem 0.8rem;
+            border-radius: 40px;
+            margin-left: 0.5rem;
+        }
+
+        .positive {
+            background: #e0f7e8;
+            color: #1f7840;
+        }
+
+        .negative {
+            background: #ffe6e5;
+            color: #bc2c1e;
+        }
+
+        .neutral {
+            background: #eef2f5;
+            color: #4f6f8a;
+        }
+
+        .extra-info {
+            margin-top: 1.4rem;
+            font-size: 0.75rem;
+            color: #5b7c94;
+            display: flex;
+            justify-content: space-between;
+            border-top: 1px solid #e2edf5;
+            padding-top: 0.9rem;
+        }
+
+        /* footer & last update */
+        .footer-panel {
+            margin-top: 2rem;
+            text-align: center;
+            background: rgba(255, 255, 255, 0.6);
+            border-radius: 2rem;
+            padding: 0.9rem;
+            backdrop-filter: blur(5px);
+            font-size: 0.8rem;
+            font-weight: 500;
+            color: #2c5775;
+        }
+
+        .loader-overlay {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            background: #1e3a4dcc;
+            backdrop-filter: blur(10px);
+            padding: 0.6rem 1.2rem;
+            border-radius: 50px;
+            color: white;
+            font-size: 0.8rem;
+            font-weight: 500;
+            pointer-events: none;
+            transition: opacity 0.2s;
+            z-index: 10;
+            font-family: monospace;
+        }
+
+        button {
+            background: none;
+            border: none;
+        }
+
+        @keyframes fadePulse {
+            0% { opacity: 0.6; }
+            100% { opacity: 1; }
+        }
+
+        .refresh-icon {
+            font-size: 1.1rem;
+        }
+
+        @media (max-width: 680px) {
+            body {
+                padding: 1.2rem;
+            }
+            .current-price {
+                font-size: 2rem;
+            }
+            .company h2 {
+                font-size: 1.2rem;
+            }
+        }
+    </style>
+</head>
+<body>
+
+<div class="app-container">
+    <div class="header">
+        <div class="title-section">
+            <h1>📈 StockPulse · Magnificent Four</h1>
+            <p>Live price tracking for META, GOOGL, AMZN, MSFT | Real-time simulation 🚀</p>
+        </div>
+        <div class="controls">
+            <div class="timestamp" id="liveTimestamp">--:--:--</div>
+            <button class="refresh-btn" id="manualRefreshBtn">
+                <span class="refresh-icon">⟳</span> Refresh now
+            </button>
+        </div>
+    </div>
+
+    <div class="stocks-grid" id="stocksGrid">
+        <!-- Cards injected via JS -->
+        <div style="text-align: center; grid-column:1/-1; padding: 3rem;">Loading market data...</div>
+    </div>
+
+    <div class="footer-panel">
+        ⚡ Simulated real-time prices based on real reference quotes + dynamic Brownian motion | Updates every 3 seconds
+        <br>📊 Data reflects realistic volatility for educational & demo purposes.
+    </div>
+</div>
+
+<div id="loadingToast" class="loader-overlay" style="opacity:0;">🔄 Syncing prices...</div>
+
+<script>
+    // ---------- CONFIGURATION ----------
+    // Base reference prices (approx realistic as of 2025 / Q2 typical)
+    // Using realistic reference values: Meta, Google, Amazon, Microsoft
+    const STOCKS = [
+        { id: 'meta', name: 'Meta', ticker: 'META', basePrice: 498.20, volatility: 1.2, logo: '📘', currency: 'USD' },
+        { id: 'google', name: 'Google', ticker: 'GOOGL', basePrice: 175.45, volatility: 0.9, logo: '🔍', currency: 'USD' },
+        { id: 'amazon', name: 'Amazon', ticker: 'AMZN', basePrice: 188.70, volatility: 1.1, logo: '📦', currency: 'USD' },
+        { id: 'microsoft', name: 'Microsoft', ticker: 'MSFT', basePrice: 425.30, volatility: 0.8, logo: '💠', currency: 'USD' }
+    ];
+
+    // to hold current prices and previous prices for change calculation
+    let currentPrices = {};
+    let previousPrices = {};
+    let intervalId = null;
+    let isUpdating = false;  // avoid overlapping updates if any fetch overlap
+
+    // DOM elements
+    const stocksGrid = document.getElementById('stocksGrid');
+    const liveTimestampSpan = document.getElementById('liveTimestamp');
+    const manualRefreshBtn = document.getElementById('manualRefreshBtn');
+    const toastEl = document.getElementById('loadingToast');
+
+    // Helper: Show toast message for a short moment
+    let toastTimeout = null;
+    function showToastMessage(message, duration = 1200) {
+        if (toastEl) {
+            toastEl.textContent = message || '🔄 Updating...';
+            toastEl.style.opacity = '1';
+            if (toastTimeout) clearTimeout(toastTimeout);
+            toastTimeout = setTimeout(() => {
+                if (toastEl) toastEl.style.opacity = '0';
+            }, duration);
+        }
+    }
+
+    // Helper: format price with 2 decimals
+    function formatPrice(price) {
+        return price.toFixed(2);
+    }
+
+    // Helper: generate new simulated price based on previous price + random walk + reversion to base
+    // Using geometric brownian motion style but simple mean-reverting random process to keep within plausible ranges
+    function generateNewPrice(stock, oldPrice) {
+        const { basePrice, volatility } = stock;
+        // random factor between -2.2% and +2.2% (realistic fluctuations)
+        const changePercent = (Math.random() - 0.5) * 2 * (volatility / 2.2);
+        let rawNewPrice = oldPrice * (1 + changePercent);
+        // slight mean reversion (20% towards base price to avoid infinite drift)
+        const reversionStrength = 0.12;
+        const reverted = rawNewPrice + (basePrice - rawNewPrice) * reversionStrength;
+        // final price must be positive & not absurdly far from base (±35% max)
+        let finalPrice = Math.min(basePrice * 1.35, Math.max(basePrice * 0.65, reverted));
+        // keep 2 decimals after rounding ok
+        return Math.round(finalPrice * 100) / 100;
+    }
+
+    // initialize first prices based on base (slight random offset for realistic start)
+    function initializePrices() {
+        STOCKS.forEach(stock => {
+            // random offset between -1.5% and +1.5% from base so opening looks organic
+            const offset = (Math.random() - 0.5) * 0.03;
+            let initPrice = stock.basePrice * (1 + offset);
+            initPrice = Math.min(stock.basePrice * 1.08, Math.max(stock.basePrice * 0.92, initPrice));
+            const rounded = Math.round(initPrice * 100) / 100;
+            currentPrices[stock.id] = rounded;
+            previousPrices[stock.id] = rounded; // initially same
+        });
+    }
+
+    // compute change vs previous price (in % and absolute)
+    function getChangeInfo(stockId) {
+        const current = currentPrices[stockId];
+        const prev = previousPrices[stockId];
+        if (!prev || prev === current) return { percent: 0, absolute: 0, direction: 'neutral' };
+        const absChange = current - prev;
+        const percentChange = (absChange / prev) * 100;
+        let direction = 'neutral';
+        if (absChange > 0) direction = 'positive';
+        if (absChange < 0) direction = 'negative';
+        return { percent: percentChange, absolute: absChange, direction };
+    }
+
+    // update all stock prices with new random simulation, then re-render cards
+    function updateStockPrices(showToastFlag = true) {
+        if (isUpdating) return Promise.resolve();
+        isUpdating = true;
+        if (showToastFlag) showToastMessage('📡 Fetching latest quotes...', 800);
+
+        // store previous prices snapshot before mutation
+        STOCKS.forEach(stock => {
+            previousPrices[stock.id] = currentPrices[stock.id];
+        });
+
+        // generate new prices for each stock
+        STOCKS.forEach(stock => {
+            const oldVal = currentPrices[stock.id];
+            const newVal = generateNewPrice(stock, oldVal);
+            currentPrices[stock.id] = newVal;
+        });
+
+        // update timestamp (simulate realtime)
+        updateTimestamp();
+
+        // re-render UI cards fully (efficient for small set)
+        renderStocks();
+
+        isUpdating = false;
+        return Promise.resolve();
+    }
+
+    // update live timestamp display every second (local time)
+    function updateTimestamp() {
+        const now = new Date();
+        const timeStr = now.toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+        if (liveTimestampSpan) liveTimestampSpan.textContent = `⏱️ ${timeStr}`;
+    }
+
+    // format change badge HTML
+    function getChangeBadgeHTML(stockId) {
+        const info = getChangeInfo(stockId);
+        const absFormatted = info.absolute.toFixed(2);
+        const percentFormatted = Math.abs(info.percent).toFixed(2);
+        let sign = '';
+        let signSymbol = '';
+        if (info.direction === 'positive') {
+            sign = '+';
+            signSymbol = '▲';
+        } else if (info.direction === 'negative') {
+            sign = '-';
+            signSymbol = '▼';
+        } else {
+            sign = '';
+            signSymbol = '●';
+        }
+        let changeText = '';
+        if (info.direction === 'neutral') {
+            changeText = `±0.00 (0.00%)`;
+        } else {
+            const absoluteValue = Math.abs(info.absolute);
+            changeText = `${sign}$${absoluteValue.toFixed(2)} (${sign}${percentFormatted}%)`;
+            if (info.direction === 'positive') changeText = `+$${absFormatted} (+${percentFormatted}%)`;
+            if (info.direction === 'negative') changeText = `-$${Math.abs(info.absolute).toFixed(2)} (-${percentFormatted}%)`;
+        }
+        const badgeClass = info.direction === 'positive' ? 'positive' : (info.direction === 'negative' ? 'negative' : 'neutral');
+        return `<span class="change-badge ${badgeClass}">${signSymbol} ${changeText}</span>`;
+    }
+
+    // render all stock cards dynamically from current state
+    function renderStocks() {
+        if (!stocksGrid) return;
+        let cardsHTML = '';
+        for (const stock of STOCKS) {
+            const price = currentPrices[stock.id];
+            const priceFormatted = formatPrice(price);
+            const changeBadge = getChangeBadgeHTML(stock.id);
+            // extra info: day range mock (just for professional look)
+            const lowHiMock = () => {
+                const low = (price * 0.992).toFixed(2);
+                const high = (price * 1.008).toFixed(2);
+                return `Day: $${low} – $${high}`;
+            };
+            cardsHTML += `
+                <div class="stock-card" data-stock="${stock.id}">
+                    <div class="card-header">
+                        <div class="company">
+                            <div class="logo-icon">${stock.logo}</div>
+                            <h2>${stock.name}</h2>
+                        </div>
+                        <div class="ticker">${stock.ticker}</div>
+                    </div>
+                    <div class="price-section">
+                        <div class="current-price">
+                            $${priceFormatted} <span class="currency">USD</span>
+                            ${changeBadge}
+                        </div>
+                    </div>
+                    <div class="extra-info">
+                        <span>📊 ${lowHiMock()}</span>
+                        <span>⚡ live tick</span>
+                    </div>
+                </div>
+            `;
+        }
+        stocksGrid.innerHTML = cardsHTML;
+    }
+
+    // Manual refresh: force full price update and reset timestamp with extra visual feedback
+    function manualRefresh() {
+        showToastMessage('✨ Manual refresh — generating new prices', 900);
+        // slight "random walk" bump for manual: optional but call update
+        updateStockPrices(true);
+        // add little haptic like feel (flash effect)
+        if (stocksGrid) {
+            stocksGrid.style.transition = 'opacity 0.1s';
+            stocksGrid.style.opacity = '0.98';
+            setTimeout(() => { if (stocksGrid) stocksGrid.style.opacity = '1'; }, 120);
+        }
+    }
+
+    // ---- auto update every 3 seconds (simulate real time streaming) ----
+    function startAutoUpdates() {
+        if (intervalId) clearInterval(intervalId);
+        // initial timestamp + render
+        updateTimestamp();
+        intervalId = setInterval(() => {
+            // update prices without aggressive toast spam for auto updates (only silent, but show micro indicator)
+            if (!isUpdating) {
+                updateStockPrices(false).catch(e => console.warn);
+                // option: subtle flicker-free
+            }
+        }, 3000); // 3 seconds - feels like real-time streaming
+    }
+
+    // additional clock tick for timestamp even if no price update
+    setInterval(() => {
+        updateTimestamp();
+    }, 1000);
+
+    // initial load
+    function initApp() {
+        initializePrices();
+        renderStocks();
+        startAutoUpdates();
+        // attach manual refresh handler
+        if (manualRefreshBtn) {
+            manualRefreshBtn.addEventListener('click', (e) => {
+                e.preventDefault();
+                manualRefresh();
+            });
+        }
+        // final timestamp now
+        updateTimestamp();
+        showToastMessage('✅ Market tracker active — prices refresh every 3s', 1500);
+    }
+
+    // Error resilience: safe start
+    initApp();
+</script>
+</body>
+</html>
